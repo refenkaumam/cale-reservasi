@@ -1,0 +1,36 @@
+CREATE DATABASE IF NOT EXISTS cale_cafe CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE cale_cafe;
+
+CREATE TABLE menus (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    category VARCHAR(100) NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    price INT NOT NULL DEFAULT 0,
+    options JSON NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE reservations (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    customer_name VARCHAR(150) NOT NULL,
+    reservation_date DATE NOT NULL,
+    reservation_time VARCHAR(10) NOT NULL,
+    pax INT NOT NULL DEFAULT 1,
+    spot VARCHAR(100) NULL,
+    phone VARCHAR(30) NULL,
+    payment_method VARCHAR(50) DEFAULT '-',
+    status VARCHAR(50) DEFAULT 'Confirmed',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_res_date (reservation_date)
+);
+
+CREATE TABLE reservation_items (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    reservation_id BIGINT UNSIGNED NOT NULL,
+    menu_name VARCHAR(200) NOT NULL,
+    price INT NOT NULL DEFAULT 0,
+    qty INT NOT NULL DEFAULT 1,
+    CONSTRAINT fk_res_items FOREIGN KEY (reservation_id) REFERENCES reservations(id) ON DELETE CASCADE
+);
