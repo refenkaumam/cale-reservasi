@@ -23,6 +23,13 @@ Semua perbaikan diterapkan langsung di kode, bukan lewat script patching (R-33).
 - **Lokasi**: `frontend/src/App.jsx` baris 21
 - **Isi**: mendokumentasikan alasan tiap warna brand (R-31)
 
+### 1b. Perbaikan karakter encoding rusak
+- **Masalah**: pesan "Salin WA" berisi `??????` (6 byte `0x3f`) karena emoji sempat
+  rusak saat penulisan file. Tidak terdeteksi `grep` biasa karena bukan karakter UTF-8.
+- **Perbaikan**: diganti emoji `🙏` (U+1F64F) yang ditulis sebagai UTF-8 valid, dan
+  trailing space pada template pesan ikut dibersihkan.
+- **Lokasi**: `frontend/src/App.jsx`, template pesan konfirmasi WhatsApp
+
 ### 2. Fokus keyboard (R-32, R-39)
 Tambahan `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600`
 pada 24 elemen di 9 file:
@@ -57,24 +64,37 @@ tidak memakai kelas Tailwind `focus-visible:ring-*`.
 
 ## Hasil Verifikasi (R-35)
 
-Diuji langsung di browser pada `http://localhost:5173`:
+Diuji langsung di browser, baik di build lokal (`npm run preview`) maupun di
+situs produksi `https://refenkaumam.github.io/cale-reservasi/`:
 
 | Uji | Hasil |
 |-----|-------|
-| Build production (`npm run build`) | LULUS, 1575 modul, tanpa error |
+| Build production (`npm run build`) | LULUS, 1619 modul, tanpa error |
+| Build dengan base path Pages (`VITE_BASE_PATH=/cale-reservasi/`) | LULUS, aset ter-prefix `/cale-reservasi/` |
 | Error di console browser | 0 |
-| Login (email admin Supabase) | LULUS |
+| Login (email admin Supabase) | LULUS, lokal dan produksi |
 | Tab Reservasi, Daftar Menu, Laporan | LULUS semua |
 | Pembacaan data Supabase | LULUS, 93 menu termuat |
+| Tambah menu (INSERT) | LULUS, jumlah menu 93 menjadi 94 |
+| Ubah harga menu (UPDATE) | LULUS, Rp12.345 menjadi Rp19.999 |
+| Hapus menu (DELETE) | LULUS, jumlah menu kembali 93 |
+| Tambah reservasi (INSERT) | LULUS, tersimpan dengan `items` JSONB utuh |
+| Ubah status bayar (UPDATE) | LULUS, `DP` menjadi `Lunas` di database |
+| Ubah status kunjungan (UPDATE) | LULUS, `Aktif` menjadi `Selesai` di database |
+| Hapus reservasi (DELETE) | LULUS, baris hilang dari database |
 | Modal Reservasi Baru | LULUS terbuka, form lengkap |
-| Modal Tambah Menu | LULUS terbuka |
-| Escape menutup modal reservasi | LULUS |
-| Escape menutup modal menu | LULUS |
+| Modal Tambah Menu / Edit Menu | LULUS terbuka, data terisi saat edit |
+| Modal Invoice | LULUS, ringkasan, item, PPN, dan total benar |
+| Tombol Cetak / Simpan PDF | LULUS memanggil `window.print()` |
+| Salin WA | LULUS, format lengkap, rekening dan emoji benar |
+| Export Excel (CSV) | LULUS, nama file dan isi kolom sesuai |
+| Escape menutup modal reservasi, menu, dan invoice | LULUS |
 | Tombol tanpa `cursor: pointer` | 0 dari 13 |
 | Field tanpa indikator fokus | 0 dari 3 |
 | Kontrol tanpa accessible name | 0 |
 | Overflow horizontal | Tidak ada |
 | Em dash di teks UI (R-02) | Tidak ada |
+| Karakter encoding rusak (misal `??????`) | Tidak ada, sudah diperbaiki di pesan Salin WA |
 
 ---
 
@@ -91,7 +111,7 @@ Diuji langsung di browser pada `http://localhost:5173`:
 | R-31 Alasan tiap keputusan | LULUS | Comment design direction + komentar di index.css |
 | R-32 Fokus keyboard | LULUS | focus-visible + Escape untuk modal |
 | R-33 Tanpa patching script | LULUS | Perubahan ditulis langsung di sumber |
-| R-35 Verifikasi sebelum kirim | LULUS | 16 butir diuji di browser |
+| R-35 Verifikasi sebelum kirim | LULUS | 26 butir diuji di browser, lokal dan produksi |
 | R-37 Arah desain | PERLU TINDAKAN | Belum ada `DESIGN.md` |
 | R-39 Semantik aksesibel | LULUS | Cursor pointer, fokus terlihat, accessible name lengkap |
 
@@ -119,7 +139,10 @@ di dalam form. Bukan prioritas karena alert tidak merusak alur kerja.
 
 ## Catatan Risiko
 
-- Semua perubahan SQL/data tidak disentuh. Kontrak data Google Sheets tetap sama.
-- `SHEETS_URL` tidak diubah.
+- Kontrak data Supabase tetap sama seperti sebelumnya: `reservations` memakai
+  `id, nama, tgl, jam, org, spot, hp, pay, payment_status, items` plus `visit_status`
+  dan `pembulatan`, `menus` memakai `id, n, p, c, o`.
+- Sumber data tunggal adalah Supabase. Tidak ada fallback Google Sheets, jadi saat
+  Supabase tidak bisa dijangkau aplikasi menampilkan pesan error, bukan menulis diam-diam.
 - Package `ponytail` dan `anti-slop` ada di devDependencies. Keduanya hanya berisi
   rules untuk agen AI, tidak ikut ke bundle produksi.
