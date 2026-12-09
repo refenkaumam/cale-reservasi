@@ -33,6 +33,16 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Validasi konfigurasi Supabase
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Repository secret VITE_SUPABASE_URL dan VITE_SUPABASE_PUBLISHABLE_KEY belum diisi. Isi di Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
       - name: Build
         working-directory: frontend
         env:
