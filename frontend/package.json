@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.2",
     "lucide-react": "^0.441.0",
@@ -17,7 +18,9 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@dietrichgebert/ponytail": "^5.3.3",
     "@vitejs/plugin-react": "^4.3.1",
+    "antislop": "github:miqdadbadjuber/anti-slop",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.11",

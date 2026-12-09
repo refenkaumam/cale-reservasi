@@ -7,3 +7,21 @@ body {
   background-color: #fff8e6;
   color: #2a2112;
 }
+
+/* R-39/R-32: affordance + indikator fokus keyboard, ditetapkan satu kali di base layer.
+   Alasan: semua kontrol harus menunjukkan bisa dipakai dan punya fokus yang terlihat. */
+@layer base {
+  :where(a[href], button, select, summary, label[for], [role='button'], [role='tab'], [role='switch']) {
+    cursor: pointer;
+  }
+
+  :where(button, select, input, textarea, a[href], summary):disabled,
+  :where(button, select, input, textarea, a[href], summary)[aria-disabled='true'] {
+    cursor: not-allowed !important;
+  }
+
+  :where(a[href], button, select, summary, input, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #b91c1c;
+    outline-offset: 2px;
+  }
+}
