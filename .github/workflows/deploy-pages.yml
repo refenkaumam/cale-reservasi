@@ -39,10 +39,8 @@ jobs:
           # Base path sesuai nama repo agar aset statis ditemukan GitHub Pages
           VITE_BASE_PATH: /cale-reservasi/
           # Nilai Supabase diambil dari repository secrets.
-          # Kosongkan bila ingin memakai Google Sheets.
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_SHEETS_URL: ${{ secrets.VITE_SHEETS_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
 
       - uses: actions/configure-pages@v5

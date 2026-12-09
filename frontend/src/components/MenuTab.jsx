@@ -31,7 +31,7 @@ export default function MenuTab({
         <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
           <div>
             <h2 className="text-lg font-bold">Daftar Menu Cale Cafe ({menus.length} item)</h2>
-            <p className="text-xs text-stone-500">Perubahan langsung tersimpan ke tab Menus di Google Sheets</p>
+            <p className="text-xs text-stone-500">Perubahan langsung tersimpan ke database Supabase</p>
           </div>
           <button
             onClick={openNewMenu}

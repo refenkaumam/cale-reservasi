@@ -2,17 +2,15 @@
 
 Aplikasi web operasional untuk mencatat reservasi, *pre-order* menu, perhitungan tagihan otomatis, dan rekap laporan Cale Cafe Malang.
 
-Aplikasi ini **serverless**: frontend React connects langsung ke database, tanpa server Express/Go di dalam repo.
+Aplikasi ini **serverless**: frontend React terhubung langsung ke database, tanpa server Express/Go di dalam repo.
 
 ## Arsitektur & Teknologi
 
 * **Frontend:** React 18, Vite 5, Tailwind CSS 3, Lucide Icons
-* **Database:** dua sumber, dipilih otomatis dari env
-  * **Supabase** (PostgreSQL) - pilihan utama
-  * **Google Sheets** via Google Apps Script Web App - cadangan
+* **Database:** Supabase (PostgreSQL) + Supabase Auth, diakses lewat REST
 * **Deploy:** GitHub Pages (CI/CD otomatis lewat GitHub Actions)
 
-Pemilihan sumber data ada di `frontend/src/utils/db.js`. App ini tidak perlu diubah kode saat pindah sumber.
+Semua akses database melewati satu adapter di `frontend/src/utils/db.js`. Komponen UI tidak pernah bicara langsung ke database.
 
 ## Fitur Utama
 
@@ -28,42 +26,51 @@ Pemilihan sumber data ada di `frontend/src/utils/db.js`. App ini tidak perlu diu
 
 ```
 frontend/          Source aplikasi React + Vite
-  src/utils/db.js  Adapter database (pilih Supabase / Sheets otomatis)
-database/          Skema SQL dan panduan setup Supabase
+  src/utils/db.js  Adapter database Supabase (login, baca, tulis)
+database/          Skema SQL, seed menu, panduan setup, dan skrip verifikasi
 .github/workflows/ CI/CD deploy ke GitHub Pages
-Buka-Reservasi-CaleCafe.bat  Shortcut Windows untuk jalankan lokal
+Buku Panduan Sistem Reservasi Cale Cafe.pdf  Panduan operasional untuk kasir
 ```
 
 ## Cara Menjalankan Lokal
 
 1. Pastikan **Node.js** sudah terinstal.
-2. Masuk ke folder `frontend`:
+2. Salin `frontend/.env.example` menjadi `frontend/.env`, lalu isi URL dan publishable key Supabase.
+3. Masuk ke folder `frontend`:
    ```bash
    cd frontend
    npm install
    npm run dev
    ```
-3. Buka `http://localhost:5173`
+4. Buka `http://localhost:5173`
 
 ### Login
 
-| Sumber database | Username | Password |
-|-----------------|----------|----------|
-| Google Sheets | `admin` | `[REMOVED_SHEETS_PASSWORD]` |
-| Supabase | email yang dibuat di Supabase Auth | password yang kamu tentukan |
+Login memakai **email** dan password yang terdaftar di Supabase Auth.
 
-Konfigurasi ada di `frontend/.env`. Salin `frontend/.env.example` sebagai acuan.
+| Environment variable | Nilai | Sumber |
+|----------------------|-------|--------|
+| `VITE_SUPABASE_URL` | `https://xxxxx.supabase.co` | Supabase > Project Settings > API Keys > Project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...` | Supabase > Project Settings > API Keys > Publishable key |
+
+Publishable key aman ditaruh di frontend karena akses data tetap dijaga **Row Level Security**. Secret key (`sb_secret_...`) hanya untuk server dan **tidak boleh** masuk frontend maupun repository secret.
 
 ## Setup Supabase
 
 Baca **`database/SUPABASE-SETUP.md`** untuk panduan lengkap 6 langkah:
 buat tabel, seed 93 menu, buat user admin, ambil API key, isi `.env`, deploy.
 
+Untuk memastikan setup benar, jalankan skrip verifikasi:
+
+```bash
+node database/verify-supabase.js <SUPABASE_URL> <PUBLISHABLE_KEY> <email> <password>
+```
+
 ## Deploy ke GitHub Pages
 
 Sudah ada workflow di `.github/workflows/deploy-pages.yml`.
 
-1. Tambahkan repository secret: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SHEETS_URL`
+1. Tambahkan repository secret: `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY`
    (lihat `frontend/.env.github-pages.example`)
 2. Push ke branch `main`
 3. Aktifkan **Settings** > **Pages** > **Source** = **GitHub Actions**
@@ -73,5 +80,5 @@ Sudah ada workflow di `.github/workflows/deploy-pages.yml`.
 
 Kolom tabel dipertahankan agar logika bisnis tidak berubah:
 
-* `reservations`: `id`, `nama`, `tgl`, `jam`, `org`, `spot`, `hp`, `pay`, `payment_status`, `items`
+* `reservations`: `id`, `nama`, `tgl`, `jam`, `org`, `spot`, `hp`, `pay`, `payment_status`, `items`, plus `visit_status` dan `pembulatan`
 * `menus`: `id`, `n`, `p`, `c`, `o`

@@ -18,7 +18,6 @@ import MenuTab from './components/MenuTab';
 import ReportTab from './components/ReportTab';
 import InvoiceModal from './components/InvoiceModal';
 import {
-  MODE,
   sumberLabel,
   login,
   logout,
@@ -33,9 +32,9 @@ import {
 } from './utils/db';
 
 /* Design direction: Cale Cafe brand identity - merah red-700 (alert/required), krem amber-50 (surface), kuning yellow-300 (accent/highlight), hijau emerald-600 (status lunas/WA). All colors have defined purpose per brand guidelines. */
-/* Sumber data dipilih dari env: Supabase bila VITE_SUPABASE_URL dan
-   VITE_SUPABASE_ANON_KEY terisi, selain itu Google Sheets.
-   URL Sheets dipindah ke utils/db.js agar App.jsx tidak perlu diubah lagi. */
+/* Sumber data tunggal: Supabase (PostgreSQL). Koneksi dibuat di utils/db.js dari
+   VITE_SUPABASE_URL dan VITE_SUPABASE_PUBLISHABLE_KEY. Komponen UI tidak pernah
+   mengakses database langsung, selalu lewat adapter utils/db.js. */
 
 export default function App() {
   const [isAuth, setIsAuth] = useState(false);
@@ -120,18 +119,16 @@ export default function App() {
     e.preventDefault();
     try {
       const user = await login(loginForm.username, loginForm.password);
-      if (MODE === 'sheets') localStorage.setItem('cale_auth', '1');
       setIsAuth(true);
       setLoginErr('');
       setUser(user.username);
     } catch (err) {
-      setLoginErr(err.message || 'Username atau password salah');
+      setLoginErr(err.message || 'Email atau password salah');
     }
   };
 
   const handleLogout = async () => {
     await logout();
-    localStorage.removeItem('cale_auth');
     setIsAuth(false);
     setUser(null);
   };
@@ -284,11 +281,11 @@ Subtotal: ${formatRp(t.sub)}
 PPN 10%: ${formatRp(t.ppn)}${roundingLine}
 Total: ${formatRp(t.total)}
 
-Transfer bisa Ke rek BCA 
+Transfer bisa Ke rek BCA
 4390729176 (an tamara nadya wijaya)
 
-Harap mengirim bukti transfer dengan menyebutkan nama rekening yang bersangkutan 
-Terimakasih ??????`;
+Harap mengirim bukti transfer dengan menyebutkan nama rekening yang bersangkutan
+Terima kasih 🙏`;
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
@@ -389,16 +386,16 @@ Terimakasih ??????`;
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-stone-600 uppercase mb-1">
-                {MODE === 'supabase' ? 'Email' : 'Username'}
+                Email
               </label>
               <input
-                type={MODE === 'supabase' ? 'email' : 'text'}
+                type="email"
                 required
-                autoComplete={MODE === 'supabase' ? 'email' : 'username'}
+                autoComplete="email"
                 value={loginForm.username}
                 onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-red-600 outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
-                placeholder={MODE === 'supabase' ? 'admin@calecafe.com' : 'admin'}
+                placeholder="admin@calecafe.com"
               />
             </div>
             <div>

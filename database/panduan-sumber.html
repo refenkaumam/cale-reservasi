@@ -1,0 +1,207 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Buku Panduan Sistem Reservasi Cale Cafe</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Liberation Sans", Arial, Helvetica, sans-serif; color: #292524; font-size: 9.6pt; line-height: 1.38; margin: 0; }
+  .halaman { page-break-after: always; }
+  .halaman:last-child { page-break-after: auto; }
+  .kop { border-bottom: 3px solid #b91c1c; padding-bottom: 8px; margin-bottom: 16px; }
+  .kop .kicker { font-size: 8.5pt; letter-spacing: 1.4px; text-transform: uppercase; color: #b91c1c; font-weight: 700; margin: 0 0 3px; }
+  .kop h1 { font-size: 19pt; margin: 0; color: #b91c1c; line-height: 1.15; }
+  .kop .sub { font-size: 9.5pt; color: #78716c; margin: 4px 0 0; }
+  h2 { font-size: 11.4pt; color: #b91c1c; margin: 11px 0 5px; border-left: 4px solid #facc15; padding-left: 9px; }
+  h3 { font-size: 9.9pt; color: #44403c; margin: 9px 0 4px; }
+  p { margin: 0 0 6px; }
+  ol, ul { margin: 0 0 9px; padding-left: 20px; }
+  li { margin-bottom: 2.5px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 8.8pt; }
+  th { background: #b91c1c; color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; border: 1px solid #b91c1c; }
+  td { padding: 4px 6px; border: 1px solid #e7e5e4; vertical-align: top; }
+  tr:nth-child(even) td { background: #fffbeb; }
+  .kode { background: #292524; color: #fef3c7; padding: 6px 9px; border-radius: 6px; font-family: "Liberation Mono", Consolas, monospace; font-size: 8.6pt; margin: 4px 0 7px; white-space: pre-wrap; word-break: break-all; }
+  .catatan { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #facc15; padding: 6px 9px; border-radius: 0 6px 6px 0; margin: 10px 0; }
+  .catatan strong { color: #b91c1c; }
+  .aman { background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 4px solid #059669; padding: 6px 9px; border-radius: 0 6px 6px 0; margin: 10px 0; }
+  .aman strong { color: #047857; }
+  .footer { margin-top: 10px; padding-top: 5px; border-top: 1px solid #e7e5e4; font-size: 8pt; color: #a8a29e; display: flex; justify-content: space-between; }
+  .pill { display: inline-block; background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; border-radius: 999px; padding: 1px 9px; font-size: 8.5pt; font-weight: 700; }
+  .lurus { background: #fafaf9; }
+</style>
+</head>
+<body>
+
+<section class="halaman">
+  <div class="kop">
+    <p class="kicker">White Book & Panduan Operasional Standar</p>
+    <h1>Sistem Reservasi Cale Cafe</h1>
+    <p class="sub">Panduan lengkap penggunaan aplikasi kasir, manajemen menu, dan database Supabase</p>
+  </div>
+
+  <h2>1. Gambaran Umum & Cara Kerja Sistem</h2>
+  <p>Sistem Reservasi Cale Cafe (tampil dengan judul <strong>RESERVASI CALE 2026</strong>) adalah aplikasi web operasional yang dirancang untuk mempercepat pencatatan reservasi tamu, pemilihan menu pre-order, perhitungan tagihan otomatis, hingga pembuatan rekap pesan konfirmasi WhatsApp.</p>
+  <p>Aplikasi berjalan dengan arsitektur <strong>serverless</strong>. Frontend React terhubung langsung ke database di cloud. Tidak ada server perantara yang harus disewa, di-hosting, atau dimatikan secara manual.</p>
+
+  <table>
+    <thead><tr><th style="width:27%">Komponen</th><th style="width:27%">Peran Utama</th><th>Manfaat Operasional</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Aplikasi Web Admin</strong><br>Browser di laptop atau HP</td><td>Antarmuka kerja kasir untuk input reservasi, hitung tagihan, dan cetak struk</td><td>Tampilan ringkas, bebas salah hitung PPN maupun minimum order, siap pakai dalam satu klik</td></tr>
+      <tr><td><strong>Jembatan Data</strong><br>Supabase REST + Auth</td><td>Mengirim dan membaca data secara instan dari aplikasi ke database</td><td>Tidak perlu menyewa server hosting bulanan, data aman dan bisa dipantau dari perangkat mana pun</td></tr>
+      <tr><td><strong>Database Utama</strong><br>Supabase PostgreSQL</td><td>Menyimpan seluruh data pada tabel <code>reservations</code> dan <code>menus</code></td><td>Data tersimpan terenkripsi di cloud, otomatis ter-backup, dan aksesnya dijaga Row Level Security</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Cara Membuka Aplikasi & Login</h2>
+  <p>Setiap kali jam operasional dimulai atau admin ingin mencatat reservasi baru, ikuti langkah berikut.</p>
+  <ol>
+    <li><strong>Buka alamat aplikasi.</strong> Akses halaman Cale Cafe dari browser. Bookmark alamat ini agar mudah dibuka lagi di lain waktu.</li>
+    <li><strong>Pastikan internet aktif.</strong> Karena database berada di cloud, perangkat wajib terhubung ke Wi-Fi atau hotspot agar data reservasi dan daftar menu dapat dimuat serta disimpan.</li>
+    <li><strong>Masuk ke Dashboard.</strong> Pada halaman login, isi email admin dan password Anda, lalu klik <strong>Masuk Dashboard</strong>.
+      <div class="catatan"><strong>Catatan kredensial.</strong> Email dan password admin dikelola di Supabase Dashboard pada menu <em>Authentication &rarr; Users</em>. Panduan ini sengaja tidak mencantumkan password-nya. Mintakan kredensial kepada pemilik sistem, lalu simpan di password manager browser atau aplikasi catatan yang aman.</div>
+    </li>
+    <li><strong>Pastikan Status Terhubung.</strong> Periksa bagian kiri atas header di bawah judul RESERVASI CALE 2026. Jika tertulis <span class="pill">Terhubung ke Supabase (93 Menu)</span> (atau sesuai jumlah menu terkini), sistem siap digunakan.</li>
+  </ol>
+
+  <div class="footer"><span>White Book — Sistem Reservasi Cale Cafe</span><span>Halaman 1 dari 4</span></div>
+</section>
+
+<section class="halaman">
+  <div class="kop">
+    <p class="kicker">White Book & Panduan Operasional Standar</p>
+    <h1>Sistem Reservasi Cale Cafe</h1>
+    <p class="sub">Area kerja dashboard, mencatat reservasi, dan memilih menu</p>
+  </div>
+
+  <h2>3. Mengenal Area Kerja Dashboard</h2>
+  <p>Setelah berhasil masuk, terdapat bilah navigasi utama di bagian atas layar dengan lima tombol fungsi:</p>
+  <table>
+    <thead><tr><th style="width:27%">Menu / Tombol</th><th>Fungsi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Reservasi</strong></td><td>Halaman utama untuk melihat semua jadwal booking tamu, mencari data, mengubah status pembayaran, menyalin pesan WA, mencetak invoice, dan menambah reservasi baru.</td></tr>
+      <tr><td><strong>Daftar Menu</strong></td><td>Katalog seluruh menu Cale Cafe beserta harga, kategori, dan pilihan varian. Admin dapat menambah menu baru, mengubah harga, atau menghapus menu dari halaman ini.</td></tr>
+      <tr><td><strong>Laporan</strong></td><td>Ringkasan total booking, jumlah tamu, jumlah reservasi lunas, total omzet (termasuk PPN 10%), serta tombol ekspor ke Excel (CSV) dan cetak PDF.</td></tr>
+      <tr><td><strong>Ikon Refresh</strong></td><td>Menarik ulang data terbaru dari database (berguna jika ada rekan kerja yang baru menambah menu atau reservasi).</td></tr>
+      <tr><td><strong>Ikon Keluar</strong></td><td>Mengunci kembali layar aplikasi (logout) saat kasir selesai bertugas.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Panduan Mencatat Reservasi Baru</h2>
+  <p>Saat pelanggan menghubungi via WhatsApp untuk memesan tempat dan menu, klik tombol merah <strong>+ Reservasi Baru</strong> di pojok kanan atas tab Reservasi. Jendela formulir dua kolom akan muncul.</p>
+
+  <h3>A. Mengisi Data Tamu (Kolom Kiri)</h3>
+  <table class="lurus">
+    <tbody>
+      <tr><td style="width:30%"><strong>Nama Customer</strong> (Wajib)</td><td>Isi nama pemesan agar mudah dicari saat kedatangan.</td></tr>
+      <tr><td><strong>Tanggal & Waktu</strong> (Wajib)</td><td>Pilih tanggal kedatangan dan jam reservasi (format 24 jam, misal 19:00 untuk jam 7 malam).</td></tr>
+      <tr><td><strong>Jumlah Orang</strong></td><td>Masukkan jumlah tamu yang hadir. Angka ini otomatis menentukan batas minimum order.</td></tr>
+      <tr><td><strong>Tempat Duduk</strong></td><td>Klik area yang dipilih tamu di bawah kolom (misalnya Indoor Lt 1 Bar, Outdoor Lt 2, atau Meeting Room), atau ketik manual.</td></tr>
+      <tr><td><strong>No HP</strong></td><td>Masukkan nomor WhatsApp pelanggan untuk arsip kontak.</td></tr>
+      <tr><td><strong>Payment & Status</strong></td><td>Pilih metode pembayaran (<code>-</code>, <code>Cash</code>, <code>Transfer</code>, atau <code>QRIS</code>) dan statusnya (<code>Belum Bayar</code>, <code>DP</code>, atau <code>Lunas</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>B. Memilih Menu Pre-Order (Kolom Kanan)</h3>
+  <p>Gunakan kotak <em>Cari menu...</em> atau klik tombol Kategori (seperti Makanan - Chicken, Snacks, Cale Signature, dan lainnya) untuk mempercepat pencarian.</p>
+  <p>Klik kartu menu yang dipesan. Jika menu memiliki tulisan <strong>| pilihan</strong> (misalnya pilihan Nasi putih / Daun lurking atau Telur matang / Telur setengah matang), jendela pilihan akan muncul, klik varian yang diminta pelanggan.</p>
+  <p>Item yang dipilih otomatis masuk ke daftar <strong>Pesanan</strong> di kolom kiri.</p>
+
+  <div class="footer"><span>White Book — Sistem Reservasi Cale Cafe</span><span>Halaman 2 dari 4</span></div>
+</section>
+
+<section class="halaman">
+  <div class="kop">
+    <p class="kicker">White Book & Panduan Operasional Standar</p>
+    <h1>Sistem Reservasi Cale Cafe</h1>
+    <p class="sub">Perhitungan tagihan, konfirmasi WhatsApp, dan cetak invoice</p>
+  </div>
+
+  <h2>5. Mengatur Jumlah, Harga Promo, & Cek Minimum Order</h2>
+  <table class="lurus">
+    <tbody>
+      <tr><td style="width:30%"><strong>Ubah Jumlah (Qty)</strong></td><td>Gunakan tombol kuning <code>-</code> dan <code>+</code> di samping item, atau klik <code>X</code> untuk menghapus item.</td></tr>
+      <tr><td><strong>Harga Khusus / Promo</strong></td><td>Kotak harga pada setiap item pesanan dapat diketik ulang secara manual (misalnya jika ada diskon khusus) tanpa mengubah harga asli di database menu.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Aturan Perhitungan Otomatis</h3>
+  <ul>
+    <li><strong>Subtotal:</strong> Total harga seluruh menu yang dipesan.</li>
+    <li><strong>PPN 10%:</strong> Dihitung otomatis sebesar 10% dari Subtotal.</li>
+    <li><strong>Total:</strong> Penjumlahan Subtotal + PPN 10%.</li>
+    <li><strong>Validasi Minimum Order:</strong> Sistem mengecek syarat Rp50.000 x Jumlah Orang (dihitung dari Subtotal sebelum PPN). Kotak indikator akan berwarna hijau (<em>terpenuhi</em>) atau merah (menampilkan nominal kekurangannya).</li>
+  </ul>
+  <p>Klik <strong>Simpan Reservasi</strong>. Data langsung tersimpan ke database Supabase.</p>
+
+  <h2>6. Mengelola Reservasi & Konfirmasi ke Customer</h2>
+  <p>Setiap reservasi yang tersimpan akan tampil sebagai kartu pada halaman utama. Berikut tindakan yang dapat dilakukan pada masing-masing kartu.</p>
+  <table>
+    <thead><tr><th style="width:30%">Tindakan</th><th>Cara Kerja</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Ubah Status Bayar Cepat</strong></td><td>Klik dropdown status di pojok kanan atas kartu (<code>Belum Bayar</code> / <code>DP</code> / <code>Lunas</code>) untuk memperbarui status pembayaran secara langsung tanpa membuka form edit.</td></tr>
+      <tr><td><strong>Salin WA</strong> (Konfirmasi ke Pelanggan)</td><td>Klik tombol hijau Salin WA. Tombol akan berubah menjadi <em>Tersalin!</em> dan seluruh rincian pesanan beserta nomor rekening pembayaran otomatis tersalin ke clipboard. Buka chat WhatsApp pelanggan lalu tekan Ctrl + V (Tempel) untuk mengirimkannya.</td></tr>
+      <tr><td><strong>Cetak Invoice</strong></td><td>Klik tombol kuning Invoice untuk melihat tampilan bukti reservasi dan pre-order, lalu klik <em>Cetak / Simpan PDF</em>.</td></tr>
+      <tr><td><strong>Edit & Hapus</strong></td><td>Gunakan ikon pensil untuk mengubah jadwal/pesanan, atau ikon tempat sampah untuk menghapus reservasi yang dibatalkan.</td></tr>
+      <tr><td><strong>Filter & Pencarian</strong></td><td>Gunakan bilah filter di bagian atas untuk menyaring reservasi berdasarkan nama/HP/area, status pembayaran, atau tanggal kedatangan tertentu.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Contoh Format Pesan yang Tersalin dari Tombol "Salin WA"</h3>
+  <div class="kode">RESERVASI CALE
+Nama: [Nama Tamu]
+Tanggal: Minggu, 29/11/2026
+Waktu: 11:00 WIB
+Jumlah: 6 orang
+Tempat: Indoor
+Payment: Transfer (Lunas)
+Pesanan:
+- Korean Chicken Spicy x2 = Rp56.000
+- Aglio Olio x1 = Rp35.000
+Subtotal: Rp91.000
+PPN 10%: Rp9.100
+Total: Rp100.100
+
+Transfer bisa Ke rek BCA 4390729176 (an tamara nadya wijaya)
+Harap mengirim bukti transfer dengan menyebutkan nama rekening yang bersangkutan
+Terima kasih 🙏</div>
+
+  <div class="footer"><span>White Book — Sistem Reservasi Cale Cafe</span><span>Halaman 3 dari 4</span></div>
+</section>
+
+<section class="halaman">
+  <div class="kop">
+    <p class="kicker">White Book & Panduan Operasional Standar</p>
+    <h1>Sistem Reservasi Cale Cafe</h1>
+    <p class="sub">Manajemen menu, laporan keuangan, dan pemecahan masalah</p>
+  </div>
+
+  <h2>7. Mengelola Daftar Menu & Laporan</h2>
+
+  <h3>A. Menambah atau Mengubah Menu</h3>
+  <p>Buka tab <strong>Daftar Menu</strong> lalu klik <strong>+ Tambah Menu Baru</strong> (atau klik ikon pensil pada menu yang sudah ada). Isi <strong>Nama Menu</strong>, <strong>Harga</strong> dalam angka tanpa titik (misal 25000), <strong>Kategori</strong>, serta kolom <strong>Pilihan / Opsi</strong> jika menu memiliki varian (pisahkan tiap pilihan dengan garis miring <code>/</code>, contoh: Keju / Original).</p>
+
+  <h3>B. Ekspor Laporan Keuangan & Rekap Tamu</h3>
+  <p>Buka tab <strong>Laporan</strong> untuk memantau total booking, jumlah tamu, dan total omzet. Gunakan filter tanggal di tab Reservasi terlebih dahulu apabila ingin mengunduh laporan untuk tanggal tertentu saja, lalu klik <strong>Export Excel (CSV)</strong> untuk mengunduh file spreadsheet atau <strong>Cetak PDF</strong> untuk mencetak rekapitulasi.</p>
+
+  <h2>8. Pemecahan Masalah Umum (Troubleshooting)</h2>
+  <table>
+    <thead><tr><th style="width:36%">Kendala yang Muncul</th><th>Langkah Penyelesaian</th></tr></thead>
+    <tbody>
+      <tr><td>Muncul pesan gagal mengambil data dari Supabase</td><td>Periksa koneksi Wi-Fi/internet perangkat. Pastikan juga tidak ada ekstensi pemblokir iklan (AdBlocker) yang memblokir domain <code>supabase.co</code>, lalu klik ikon Refresh di kanan atas aplikasi.</td></tr>
+      <tr><td>Browser menampilkan "This site can't be reached"</td><td>Alamat aplikasi tidak dapat diakses. Periksa koneksi internet, lalu muat ulang halaman. Jika memakai server lokal untuk pengembangan, pastikan terminal server masih berjalan.</td></tr>
+      <tr><td>Data baru diubah manual di database tapi belum muncul di web</td><td>Klik ikon Refresh (panah melingkar) di pojok kanan atas header aplikasi untuk menyinkronkan ulang data terbaru dari cloud.</td></tr>
+      <tr><td>Teks "Salin WA" tidak menempel saat Ctrl + V</td><td>Pastikan jendela browser dalam keadaan aktif (klik area kosong halaman) sebelum menekan tombol Salin WA, atau salin teks dari kotak dialog yang muncul.</td></tr>
+      <tr><td>Login ditolak, padahal email dan password benar</td><td>Pastikan email admin sudah dibuat dan terkonfirmasi di Supabase Dashboard pada menu <em>Authentication &rarr; Users</em>. Hubungi pemilik sistem bila lupa kata sandi.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="aman"><strong>Catatan keamanan.</strong> Halaman ini memang dapat diakses publik, namun seluruh data reservasi dan menu berada di balik Row Level Security Supabase. Pengunjung tanpa sesi login yang sah tidak dapat membaca maupun mengubah data apa pun. Karena itu, kredensial login tetap rahasia dan tidak boleh dibagikan.</div>
+
+  <div class="footer"><span>White Book — Sistem Reservasi Cale Cafe</span><span>Halaman 4 dari 4</span></div>
+</section>
+
+</body>
+</html>
+

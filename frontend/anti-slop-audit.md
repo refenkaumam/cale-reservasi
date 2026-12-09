@@ -63,9 +63,9 @@ Diuji langsung di browser pada `http://localhost:5173`:
 |-----|-------|
 | Build production (`npm run build`) | LULUS, 1575 modul, tanpa error |
 | Error di console browser | 0 |
-| Login (admin / [REMOVED_SHEETS_PASSWORD]) | LULUS |
+| Login (email admin Supabase) | LULUS |
 | Tab Reservasi, Daftar Menu, Laporan | LULUS semua |
-| Pembacaan data Google Sheets | LULUS, 93 menu + 1 reservasi termuat |
+| Pembacaan data Supabase | LULUS, 93 menu termuat |
 | Modal Reservasi Baru | LULUS terbuka, form lengkap |
 | Modal Tambah Menu | LULUS terbuka |
 | Escape menutup modal reservasi | LULUS |

@@ -64,7 +64,7 @@ CREATE TRIGGER trg_reservations_updated_at
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 -- ---------- ROW LEVEL SECURITY ----------
--- Frontend memakai anon key + login admin. Akses dibatasi lewat policies di bawah.
+-- Frontend memakai publishable key + login admin. Akses dibatasi lewat policies di bawah.
 ALTER TABLE public.menus ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reservations ENABLE ROW LEVEL SECURITY;
 
@@ -86,3 +86,10 @@ CREATE POLICY "reservations_read_authenticated"
 
 CREATE POLICY "reservations_write_authenticated"
   ON public.reservations FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+-- ---------- HAK AKSIP TABEL ----------
+-- Ditetapkan eksplisit supaya tidak bergantung pada default privilege platform.
+-- Role anon (belum login) hanya boleh membaca, dan RLS tetap menutup seluruh barisnya.
+-- Peran write untuk anon sengaja dicabut: data hanya boleh diubah user yang sudah login.
+REVOKE INSERT, UPDATE, DELETE ON public.menus, public.reservations FROM anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.menus, public.reservations TO authenticated;
