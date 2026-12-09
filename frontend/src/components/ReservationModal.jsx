@@ -19,6 +19,37 @@ import MeetingRoomPicker, {
   MEETING_ROOM_MIN_PAX,
 } from './MeetingRoomPicker';
 
+const BULAN_WA = {
+  januari: '01', februari: '02', maret: '03', april: '04', mei: '05', juni: '06',
+  juli: '07', agustus: '08', september: '09', oktober: '10', november: '11', desember: '12',
+};
+
+/**
+ * Parse tanggal dari balasan WhatsApp customer ke format input date (YYYY-MM-DD).
+ * Menerima "25/12/2026", "25-12-2026", "25.12.2026", dan "25 Desember 2026".
+ * Mengembalikan null kalau tidak dikenali, supaya pemanggil tidak menimpa tanggal lama.
+ */
+const parseTanggalWa = (val) => {
+  const v = String(val || '').trim().toLowerCase();
+
+  // Format numerik, contoh 25/12/2026
+  const angka = v.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/);
+  if (angka) {
+    const hari = Number(angka[1]);
+    const bulan = Number(angka[2]);
+    if (hari < 1 || hari > 31 || bulan < 1 || bulan > 12) return null;
+    return `${angka[3]}-${String(bulan).padStart(2, '0')}-${String(hari).padStart(2, '0')}`;
+  }
+
+  // Format nama bulan, contoh 25 Desember 2026
+  const bernama = v.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+  if (bernama && BULAN_WA[bernama[2]]) {
+    return `${bernama[3]}-${BULAN_WA[bernama[2]]}-${bernama[1].padStart(2, '0')}`;
+  }
+
+  return null;
+};
+
 export default function ReservationModal({
   show,
   onClose,
@@ -68,7 +99,10 @@ export default function ReservationModal({
   const applyPackageToItems = (pkg, pax) => {
     const qty = Math.max(1, Number(pax) || 1);
     setResForm((prev) => {
-      const nonPkgItems = (prev.items || []).filter((it) => !isPackageItemName(it.n));
+      // Item meeting room dibuang karena mode package dan meeting room eksklusif.
+      const nonPkgItems = (prev.items || []).filter(
+        (it) => !isPackageItemName(it.n) && it.n !== MEETING_ROOM_ITEM_NAME
+      );
       return {
         ...prev,
         items: [{ n: `${pkg.name} (per pax)`, p: pkg.pricePerPax, qty }, ...nonPkgItems],
@@ -106,7 +140,10 @@ export default function ReservationModal({
   const applyMeetingRoomDeposit = (billablePax) => {
     const qty = Math.max(MEETING_ROOM_MIN_PAX, Number(billablePax) || MEETING_ROOM_MIN_PAX);
     setResForm((prev) => {
-      const otherItems = (prev.items || []).filter((it) => it.n !== MEETING_ROOM_ITEM_NAME);
+      // Item package dibuang karena mode package dan meeting room eksklusif.
+      const otherItems = (prev.items || []).filter(
+        (it) => it.n !== MEETING_ROOM_ITEM_NAME && !isPackageItemName(it.n)
+      );
       return {
         ...prev,
         spot: prev.spot || 'Meeting Room',
@@ -117,24 +154,43 @@ export default function ReservationModal({
 
   const handleSwitchOrderMode = (mode) => {
     setOrderMode(mode);
-    if (mode === 'party') {
-      const hasPkg = (resForm.items || []).some((it) => isPackageItemName(it.n));
-      if (!hasPkg) {
-        applyPackageToItems(getRecommendedPackage(resForm.org), resForm.org);
+    // Tiga mode bersifat eksklusif. Berpindah mode wajib membuang item milik mode
+    // lama, kalau tidak tagihan zawannya ikut tertagih dua kali (misal package
+    // Rp110.000/pax plus deposit meeting room ikut jalan bersamaan).
+    setResForm((prev) => {
+      const items = prev.items || [];
+      const org = Number(prev.org) || 0;
+
+      if (mode === 'party') {
+        const cleaned = items.filter((it) => it.n !== MEETING_ROOM_ITEM_NAME);
+        const hasPkg = cleaned.some((it) => isPackageItemName(it.n));
+        if (hasPkg) return { ...prev, items: cleaned };
+        const pkg = getRecommendedPackage(org);
+        const qty = Math.max(1, org || 1);
+        return { ...prev, items: [{ n: `${pkg.name} (per pax)`, p: pkg.pricePerPax, qty }, ...cleaned] };
       }
-    } else if (mode === 'meeting') {
-      const hasMeeting = (resForm.items || []).some((it) => it.n === MEETING_ROOM_ITEM_NAME);
-      if (!hasMeeting) {
-        applyMeetingRoomDeposit(Math.max(MEETING_ROOM_MIN_PAX, Number(resForm.org) || MEETING_ROOM_MIN_PAX));
+
+      if (mode === 'meeting') {
+        const cleaned = items.filter((it) => !isPackageItemName(it.n));
+        const hasMeeting = cleaned.some((it) => it.n === MEETING_ROOM_ITEM_NAME);
+        if (hasMeeting) return { ...prev, items: cleaned };
+        const qty = Math.max(MEETING_ROOM_MIN_PAX, org || MEETING_ROOM_MIN_PAX);
+        return {
+          ...prev,
+          spot: prev.spot || 'Meeting Room',
+          items: [{ n: MEETING_ROOM_ITEM_NAME, p: MEETING_ROOM_PRICE, qty }, ...cleaned],
+        };
       }
-    }
+
+      // Kembali ke menu reguler, buang sisa item package dan meeting room.
+      const cleaned = items.filter(
+        (it) => !isPackageItemName(it.n) && it.n !== MEETING_ROOM_ITEM_NAME
+      );
+      return { ...prev, items: cleaned };
+    });
   };
 
   const handleParseWhatsAppReply = (text) => {
-    const MONTHS = {
-      januari: '01', februari: '02', maret: '03', april: '04', mei: '05', juni: '06',
-      juli: '07', agustus: '08', september: '09', oktober: '10', november: '11', desember: '12',
-    };
     const lines = String(text || '').split('\n');
     const patch = {};
     lines.forEach((line) => {
@@ -152,10 +208,8 @@ export default function ReservationModal({
         const m = val.match(/(\d{1,2})[:.](\d{2})/);
         if (m) patch.jam = `${m[1].padStart(2, '0')}:${m[2]}`;
       } else if (key.includes('tgl') || key.includes('tanggal') || key.includes('hari')) {
-        const m = val.toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
-        if (m && MONTHS[m[2]]) {
-          patch.tgl = `${m[3]}-${MONTHS[m[2]]}-${m[1].padStart(2, '0')}`;
-        }
+        const tgl = parseTanggalWa(val);
+        if (tgl) patch.tgl = tgl;
       }
     });
     if (Object.keys(patch).length === 0) return false;
