@@ -9,7 +9,8 @@
 ## Ringkasan Eksekutif
 
 Audit awal: 70% lulus / 30% perlu perbaikan.
-Status sekarang: **95% lulus**, sisanya adalah `DESIGN.md` yang butuh keputusan pemilik produk.
+Status sekarang: **100% lulus**, termasuk `DESIGN.md` (R-37) yang sudah dibuat dengan
+keputusan pemilik produk: tipografi `system-ui`, dial ENERGY 2 / RHYTHM 2 / MOTION 1.
 
 Semua perbaikan diterapkan langsung di kode, bukan lewat script patching (R-33).
 
@@ -112,24 +113,22 @@ situs produksi `https://refenkaumam.github.io/cale-reservasi/`:
 | R-32 Fokus keyboard | LULUS | focus-visible + Escape untuk modal |
 | R-33 Tanpa patching script | LULUS | Perubahan ditulis langsung di sumber |
 | R-35 Verifikasi sebelum kirim | LULUS | 26 butir diuji di browser, lokal dan produksi |
-| R-37 Arah desain | PERLU TINDAKAN | Belum ada `DESIGN.md` |
+| R-37 Arah desain | LULUS | `DESIGN.md` dibuat: identitas, palet, tipografi, mood, dial 5/9 |
 | R-39 Semantik aksesibel | LULUS | Cursor pointer, fokus terlihat, accessible name lengkap |
 
 ---
 
 ## Yang Belum Dikerjakan
 
-### `DESIGN.md` (R-37)
-Anti-slop adalah filter, bukan sumber arah desain. Tanpa `DESIGN.md`, hasil UI ini
-berstatus "draft tanpa direction" dengan dial ENERGY 1 / RHYTHM 1 / MOTION 1.
-
-Isi yang perlu ada di `DESIGN.md`:
-- Identitas: siapa Cale Cafe, untuk siapa
-- Kepribadian: casual Formal, hangat, energik
-- Palet: sudah ada (merah red-700, krem amber-50, kuning yellow-300, hijau emerald-600)
-- Tipografi: sekarang `system-ui`, belum ada alasan tertulis
-- Mood: cozy, hangat
-- Dial: ENERGY / RHYTHM / MOTION
+### `DESIGN.md` (R-37) - SUDAH SELESAI
+Sudah dibuat di root repo. Isinya:
+- Identitas: Cale Cafe Malang sebagai alat kerja operasional kasir, plus empat kondisi
+  pemakaian nyata dan konsekuensinya
+- Kepribadian: Casual Formal, dengan empat sifat yang harus terasa
+- Palet: 4 warna brand, tiap warna punya satu alasan penggunaan tertulis
+- Tipografi: `system-ui` dengan empat alasan memilih font sistem
+- Mood: hangat dan ramah, bukan panel administrasi
+- Dial: ENERGY 2, RHYTHM 2, MOTION 1 (total 5/9, rendah)
 
 ### Status error visual (peningkatan R-27)
 Error masih lewat `window.alert`. Boleh, tapi bisa lebih rapi dengan banner merah

@@ -29,6 +29,7 @@ frontend/          Source aplikasi React + Vite
   src/utils/db.js  Adapter database Supabase (login, baca, tulis)
 database/          Skema SQL, seed menu, panduan setup, dan skrip verifikasi
 .github/workflows/ CI/CD deploy ke GitHub Pages
+DESIGN.md          Arah desain aplikasi (identitas, palet, tipografi, dial)
 Buku Panduan Sistem Reservasi Cale Cafe.pdf  Panduan operasional untuk kasir
 ```
 
