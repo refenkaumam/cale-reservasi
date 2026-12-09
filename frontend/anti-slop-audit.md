@@ -61,6 +61,26 @@ Tambahan handler `keydown` di:
 `index.css` punya `outline: 2px solid #b91c1c` pada `:focus-visible` untuk elemen yang
 tidak memakai kelas Tailwind `focus-visible:ring-*`.
 
+### 1c. Bug tagihan: mode pemesanan tidak eksklusif
+- **Masalah**: berpindah dari Party Package ke Meeting Room (atau sebaliknya) menambah
+  item mode baru tanpa membuang item mode lama. Contoh nyata: 4 org memilih Party
+  Package lalu Meeting Room, subtotal jadi Rp640.000 (package Rp440.000 + deposit
+  Rp200.000) padahal hanya satu mode yang dipakai.
+- **Perbaikan**: `handleSwitchOrderMode` membuang item mode lain, dan `applyPackageToItems`
+  serta `applyMeetingRoomDeposit` ikut membuang item mode lawan. Kembali ke Menu Reguler
+  membersihkan keduanya.
+- **Lokasi**: `frontend/src/components/ReservationModal.jsx`
+- **Verifikasi**: Party Rp440.000, Meeting Rp200.000, Reguler Rp0, tidak ada item menumpuk
+
+### 1d. Bug parser balasan WhatsApp
+- **Masalah**: tanggal hanya terbaca kalau ditulis sebagai nama bulan ("25 Desember 2026").
+  Balasan customer yang lazim memakai format numerik ("25/12/2026") tidak ter-parse,
+  sehingga tanggal diam-diam tetap tanggal hari itu. Salah tanggal berarti salah jadwal.
+- **Perbaikan**: helper `parseTanggalWa` menerima `25/12/2026`, `25-12-2026`,
+  `25.12.2026`, dan `25 Desember 2026`. Tanggal tidak valid diabaikan, bukan menimpa
+  tanggal yang sudah benar.
+- **Lokasi**: `frontend/src/components/ReservationModal.jsx`
+
 ---
 
 ## Hasil Verifikasi (R-35)
@@ -90,6 +110,11 @@ situs produksi `https://refenkaumam.github.io/cale-reservasi/`:
 | Salin WA | LULUS, format lengkap, rekening dan emoji benar |
 | Export Excel (CSV) | LULUS, nama file dan isi kolom sesuai |
 | Escape menutup modal reservasi, menu, dan invoice | LULUS |
+| Mode pemesanan eksklusif (Package / Meeting Room / Reguler) | LULUS, tidak ada item menumpuk |
+| Terapkan Deposit Meeting Room | LULUS, qty ikut jumlah orang |
+| Salin Form WA Meeting Room | LULUS, template dengan emoji valid |
+| Isi Otomatis ke Form dari balasan WA | LULUS, nama, jam, jumlah orang, dan No HP terisi |
+| Parser tanggal balasan WA | LULUS, 4 format tanggal diterima, format invalid diabaikan |
 | Tombol tanpa `cursor: pointer` | 0 dari 13 |
 | Field tanpa indikator fokus | 0 dari 3 |
 | Kontrol tanpa accessible name | 0 |
@@ -112,7 +137,7 @@ situs produksi `https://refenkaumam.github.io/cale-reservasi/`:
 | R-31 Alasan tiap keputusan | LULUS | Comment design direction + komentar di index.css |
 | R-32 Fokus keyboard | LULUS | focus-visible + Escape untuk modal |
 | R-33 Tanpa patching script | LULUS | Perubahan ditulis langsung di sumber |
-| R-35 Verifikasi sebelum kirim | LULUS | 26 butir diuji di browser, lokal dan produksi |
+| R-35 Verifikasi sebelum kirim | LULUS | 33 butir diuji di browser, lokal dan produksi |
 | R-37 Arah desain | LULUS | `DESIGN.md` dibuat: identitas, palet, tipografi, mood, dial 5/9 |
 | R-39 Semantik aksesibel | LULUS | Cursor pointer, fokus terlihat, accessible name lengkap |
 
