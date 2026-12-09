@@ -25,8 +25,8 @@ Semua perbaikan diterapkan langsung di kode, bukan lewat script patching (R-33).
 - **Isi**: mendokumentasikan alasan tiap warna brand (R-31)
 
 ### 1b. Perbaikan karakter encoding rusak
-- **Masalah**: pesan "Salin WA" berisi `??????` (6 byte `0x3f`) karena emoji sempat
-  rusak saat penulisan file. Tidak terdeteksi `grep` biasa karena bukan karakter UTF-8.
+- **Masalah**: pesan "Salin WA" berisi 6 byte `0x3f` (tanda tanya beruntun) karena emoji
+  sempat rusak saat penulisan file. Tidak terdeteksi `grep` biasa karena bukan karakter UTF-8.
 - **Perbaikan**: diganti emoji `🙏` (U+1F64F) yang ditulis sebagai UTF-8 valid, dan
   trailing space pada template pesan ikut dibersihkan.
 - **Lokasi**: `frontend/src/App.jsx`, template pesan konfirmasi WhatsApp
@@ -120,7 +120,7 @@ situs produksi `https://refenkaumam.github.io/cale-reservasi/`:
 | Kontrol tanpa accessible name | 0 |
 | Overflow horizontal | Tidak ada |
 | Em dash di teks UI (R-02) | Tidak ada |
-| Karakter encoding rusak (misal `??????`) | Tidak ada, sudah diperbaiki di pesan Salin WA |
+| Karakter encoding rusak | Tidak ada, sudah diperbaiki di pesan Salin WA |
 
 ---
 
@@ -128,7 +128,7 @@ situs produksi `https://refenkaumam.github.io/cale-reservasi/`:
 
 | Aturan | Status | Catatan |
 |--------|--------|---------|
-| R-02 Copywriting tanpa em dash | LULUS | Tidak ada karakter `—` di UI |
+| R-02 Copywriting tanpa em dash | LULUS | Tidak ada karakter em dash di UI |
 | R-03 Responsif mobile | LULUS | Tidak ada overflow horizontal, class `lg:` waning |
 | R-25 Kontras warna | LULUS | Warna brand di atas latar krem/putih |
 | R-26 Elemen interaktif berfungsi | LULUS | Semua tombol teruji bekerja |

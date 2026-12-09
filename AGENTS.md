@@ -21,14 +21,14 @@
 - Pertahankan palet warna Cale Cafe (merah `red-700`, krem `amber-50`, aksen kuning `yellow-300`, dan hijau `emerald-600` untuk status lunas/WA).
 - Alasan penggunaan setiap warna brand wajib tertulis (lihat komentar design direction di `frontend/src/App.jsx`).
 - Jika ukuran `frontend/src/App.jsx` melebihi 600 baris saat menambah fitur baru, pecah komponen ke dalam folder `frontend/src/components/` dan fungsi pembantu ke dalam `frontend/src/utils/`.
-- Pastikan tidak ada karakter encoding rusak (seperti `â€¢`); gunakan simbol standar UTF-8 atau ikon dari `lucide-react`.
+- Pastikan tidak ada karakter encoding rusak di teks UI maupun kode; gunakan simbol standar UTF-8 atau ikon dari `lucide-react`.
 
 ## 4. Aturan Anti-Slop (dari paket `anti-slop`)
 
 - Fokus keyboard wajib terlihat: pakai `focus-visible:ring-*` pada input/select/button.
 - `cursor: pointer` dan `cursor: not-allowed` ditetapkan satu kali di base CSS layer (`frontend/src/index.css`), bukan per-elemen.
 - Semua dialog dan modal wajib dapat ditutup dengan tombol Escape (R-32).
-- Jangan pakai em dash (—) di teks antarmuka. Pakai koma, titik, atau kurung.
+- Jangan pakai em dash di teks antarmuka. Pakai koma, titik, atau kurung.
 - Jangan tampilkan angka atau statistik tanpa sumber data nyata.
 - Laporan audit ada di `frontend/anti-slop-audit.md`.
 
